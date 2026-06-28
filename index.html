@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Blaster - Kids Edition</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Verdana', sans-serif; /* Kid-friendly fonts */
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+        }
+
+        h1 {
+            color: #ff6b6b;
+            font-size: 2em;
+            margin-top: 0;
+        }
+
+        .score-board {
+            background-color: #ffd93d;
+            padding: 10px;
+            border-radius: 15px;
+            color: #5e4f12;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        .question-box {
+            background-color: #6bcbff;
+            color: white;
+            font-size: 3em;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: inset 0 -5px 0 rgba(0,0,0,0.1);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background-color: #ff9f43;
+            border: none;
+            padding: 15px;
+            font-size: 1.5em;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 5px 0 #e58e3c;
+        }
+
+        button:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        button:hover {
+            background-color: #ffb166;
+        }
+
+        .message {
+            height: 30px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #20bf6b;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stars {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="stars">⭐</div>
+    <h1>Math Blaster</h1>
+    <div class="score-board">Score: <span id="score">0</span></div>
+    
+    <div class="question-box" id="question">Loading...</div>
+    
+    <div class="options" id="options">
+        <!-- Buttons will appear here -->
+    </div>
+
+    <div class="message" id="message">Correct!</div>
+</div>
+
+<script>
+    let score = 0;
+    let correctAnswer;
+
+    function generateQuestion() {
+        const num1 = Math.floor(Math.random() * 10) + 1; // Random number 1-10
+        const num2 = Math.floor(Math.random() * 10) + 1;
+        const isAddition = Math.random() > 0.5;
+        
+        if (isAddition) {
+            correctAnswer = num1 + num2;
+            document.getElementById('question').innerText = `${num1} + ${num2}`;
+        } else {
+            // Ensure result is positive for kids
+            const big = Math.max(num1, num2);
+            const small = Math.min(num1, num2);
+            correctAnswer = big - small;
+            document.getElementById('question').innerText = `${big} - ${small}`;
+        }
+
+        generateOptions(correctAnswer);
+    }
+
+    function generateOptions(correct) {
+        let options = [correct];
+        while (options.length < 4) {
+            let wrong = Math.floor(Math.random() * 20) + 1; // Random 1-20
+            if (!options.includes(wrong)) {
+                options.push(wrong);
+            }
+        }
+        
+        // Shuffle options
+        options.sort(() => Math.random() - 0.5);
+
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+        
+        options.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, correct);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct) {
+        const msgDiv = document.getElementById('message');
+        if (selected === correct) {
+            score += 10;
+            document.getElementById('score').innerText = score;
+            msgDiv.innerText = "🎉 Awesome! 🎉";
+            msgDiv.style.color = "#20bf6b";
+            msgDiv.style.opacity = 1;
+            
+            // Wait a moment then next question
+            setTimeout(() => {
+                msgDiv.style.opacity = 0;
+                generateQuestion();
+            }, 1000);
+        } else {
+            msgDiv.innerText = "❌ Try Again!";
+            msgDiv.style.color = "#ff4757";
+            msgDiv.style.opacity = 1;
+            setTimeout(() => { msgDiv.style.opacity = 0; }, 1000);
+        }
+    }
+
+    // Start the game
+    generateQuestion();
+</script>
+
+</body>
+</html>
